@@ -1,0 +1,8 @@
+config/config.yaml
+output/
+*.xlsx
+!sample_data/*.xlsx
+*.parquet
+__pycache__/
+.venv/
+.DS_Store

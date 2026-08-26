@@ -1,0 +1,99 @@
+# ---------------------------------------------------------------------------
+# Strict Hierarchical Attribution Engine — configuration
+# Copy to config/config.yaml and point it at your own files.
+# ---------------------------------------------------------------------------
+
+# The source of truth: deals that actually closed.
+# Usually an export from the reporting layer that reads the production database,
+# never the CRM (see docs/METHOD.md).
+targets_path: sample_data/closed_deals.xlsx
+targets_kind: excel            # excel | csv | parquet
+targets_header_probe: "company_name"   # text that identifies the real header row
+target_phone_col: phone
+target_email_col: email
+target_name_col: company_name
+
+output_path: output/attribution.xlsx
+
+# --- matching rules --------------------------------------------------------
+phone_tail: 9                  # compare the last N digits only
+name_min_tokens: 3             # shared meaningful words required for a name match
+name_min_token_len: 3          # words shorter than this are ignored
+
+# Public mailbox domains never prove a shared company.
+public_domains:
+  - gmail.com
+  - yahoo.com
+  - hotmail.com
+  - outlook.com
+  - icloud.com
+  - live.com
+  - msn.com
+  - aol.com
+  - mail.com
+
+# Legal forms and generic trade words. Without this list nearly every company
+# name matches nearly every other one. Extend it for your own market.
+stopwords:
+  - company
+  - trading
+  - est
+  - llc
+  - ltd
+  - group
+  - international
+  - services
+  - contracting
+  - solutions
+  - شركة
+  - مؤسسة
+  - للتجارة
+  - التجارية
+  - العالمية
+  - المحدودة
+  - المقاولات
+  - الحديثة
+  - للخدمات
+  - العامة
+  - التسويق
+  - والتجارة
+  - للاستشارات
+  - والخدمات
+
+# --- acquisition sources ---------------------------------------------------
+# Every source is indexed independently; a deal can match several of them,
+# which is exactly how multi-touch is detected.
+sources:
+  - name: Meta
+    path: sample_data/source_meta.csv
+    kind: csv
+    phone_col: phone
+    email_col: email
+    name_col: company_name
+
+  - name: TikTok
+    path: sample_data/source_tiktok.csv
+    kind: csv
+    phone_col: phone
+    email_col: email
+    name_col: company_name
+
+  - name: Snapchat
+    path: sample_data/source_snapchat.csv
+    kind: csv
+    phone_col: phone
+    email_col: email
+    name_col: company_name
+
+  - name: Mail
+    path: sample_data/mailing_database.csv
+    kind: csv
+    phone_col: phone
+    email_col: email
+    name_col: company_name
+
+# A Google Sheets tab can be used directly (the tab must be readable by link):
+#  - name: Meta
+#    path: <spreadsheet_id>
+#    kind: gsheet
+#    sheet: Meta
